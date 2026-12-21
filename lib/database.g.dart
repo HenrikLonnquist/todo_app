@@ -297,7 +297,21 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
       type: DriftSqlType.string,
       requiredDuringInsert: false,
       $customConstraints:
-          'CHECK (repeat IN (\'daily\', \'weekly\', \'monthly\'))');
+          'CHECK (repeat IN (\'daily\', \'weekdays\', \'weekends\', \'weekly\', \'monthly\', \'yearly\', \'custom\'))');
+  static const VerificationMeta _repeatCustomMeta =
+      const VerificationMeta('repeatCustom');
+  late final GeneratedColumn<String> repeatCustom = GeneratedColumn<String>(
+      'repeat_custom', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      $customConstraints: '');
+  static const VerificationMeta _repeatDaysMeta =
+      const VerificationMeta('repeatDays');
+  late final GeneratedColumn<String> repeatDays = GeneratedColumn<String>(
+      'repeat_days', aliasedName, true,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      $customConstraints: '');
   static const VerificationMeta _notesMeta = const VerificationMeta('notes');
   late final GeneratedColumn<String> notes = GeneratedColumn<String>(
       'notes', aliasedName, true,
@@ -337,6 +351,8 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
         reminder,
         dueDate,
         repeat,
+        repeatCustom,
+        repeatDays,
         notes,
         position,
         createdAt,
@@ -395,6 +411,18 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
       context.handle(_repeatMeta,
           repeat.isAcceptableOrUnknown(data['repeat']!, _repeatMeta));
     }
+    if (data.containsKey('repeat_custom')) {
+      context.handle(
+          _repeatCustomMeta,
+          repeatCustom.isAcceptableOrUnknown(
+              data['repeat_custom']!, _repeatCustomMeta));
+    }
+    if (data.containsKey('repeat_days')) {
+      context.handle(
+          _repeatDaysMeta,
+          repeatDays.isAcceptableOrUnknown(
+              data['repeat_days']!, _repeatDaysMeta));
+    }
     if (data.containsKey('notes')) {
       context.handle(
           _notesMeta, notes.isAcceptableOrUnknown(data['notes']!, _notesMeta));
@@ -442,6 +470,10 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
           .read(DriftSqlType.dateTime, data['${effectivePrefix}due_date']),
       repeat: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}repeat']),
+      repeatCustom: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}repeat_custom']),
+      repeatDays: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}repeat_days']),
       notes: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}notes']),
       position: attachedDatabase.typeMapping
@@ -473,6 +505,12 @@ class Task extends DataClass implements Insertable<Task> {
   final DateTime? reminder;
   final DateTime? dueDate;
   final String? repeat;
+  final String? repeatCustom;
+
+  /// "2 week"
+  final String? repeatDays;
+
+  /// "1,3,5" (Mon=1, Wed=3, Fri=5) - null when unit isn't week.
   final String? notes;
   final int position;
 
@@ -492,6 +530,8 @@ class Task extends DataClass implements Insertable<Task> {
       this.reminder,
       this.dueDate,
       this.repeat,
+      this.repeatCustom,
+      this.repeatDays,
       this.notes,
       required this.position,
       this.createdAt,
@@ -524,6 +564,12 @@ class Task extends DataClass implements Insertable<Task> {
     }
     if (!nullToAbsent || repeat != null) {
       map['repeat'] = Variable<String>(repeat);
+    }
+    if (!nullToAbsent || repeatCustom != null) {
+      map['repeat_custom'] = Variable<String>(repeatCustom);
+    }
+    if (!nullToAbsent || repeatDays != null) {
+      map['repeat_days'] = Variable<String>(repeatDays);
     }
     if (!nullToAbsent || notes != null) {
       map['notes'] = Variable<String>(notes);
@@ -564,6 +610,12 @@ class Task extends DataClass implements Insertable<Task> {
           : Value(dueDate),
       repeat:
           repeat == null && nullToAbsent ? const Value.absent() : Value(repeat),
+      repeatCustom: repeatCustom == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeatCustom),
+      repeatDays: repeatDays == null && nullToAbsent
+          ? const Value.absent()
+          : Value(repeatDays),
       notes:
           notes == null && nullToAbsent ? const Value.absent() : Value(notes),
       position: Value(position),
@@ -590,6 +642,8 @@ class Task extends DataClass implements Insertable<Task> {
       reminder: serializer.fromJson<DateTime?>(json['reminder']),
       dueDate: serializer.fromJson<DateTime?>(json['due_date']),
       repeat: serializer.fromJson<String?>(json['repeat']),
+      repeatCustom: serializer.fromJson<String?>(json['repeat_custom']),
+      repeatDays: serializer.fromJson<String?>(json['repeat_days']),
       notes: serializer.fromJson<String?>(json['notes']),
       position: serializer.fromJson<int>(json['position']),
       createdAt: serializer.fromJson<DateTime?>(json['created_at']),
@@ -610,6 +664,8 @@ class Task extends DataClass implements Insertable<Task> {
       'reminder': serializer.toJson<DateTime?>(reminder),
       'due_date': serializer.toJson<DateTime?>(dueDate),
       'repeat': serializer.toJson<String?>(repeat),
+      'repeat_custom': serializer.toJson<String?>(repeatCustom),
+      'repeat_days': serializer.toJson<String?>(repeatDays),
       'notes': serializer.toJson<String?>(notes),
       'position': serializer.toJson<int>(position),
       'created_at': serializer.toJson<DateTime?>(createdAt),
@@ -628,6 +684,8 @@ class Task extends DataClass implements Insertable<Task> {
           Value<DateTime?> reminder = const Value.absent(),
           Value<DateTime?> dueDate = const Value.absent(),
           Value<String?> repeat = const Value.absent(),
+          Value<String?> repeatCustom = const Value.absent(),
+          Value<String?> repeatDays = const Value.absent(),
           Value<String?> notes = const Value.absent(),
           int? position,
           Value<DateTime?> createdAt = const Value.absent(),
@@ -644,6 +702,9 @@ class Task extends DataClass implements Insertable<Task> {
         reminder: reminder.present ? reminder.value : this.reminder,
         dueDate: dueDate.present ? dueDate.value : this.dueDate,
         repeat: repeat.present ? repeat.value : this.repeat,
+        repeatCustom:
+            repeatCustom.present ? repeatCustom.value : this.repeatCustom,
+        repeatDays: repeatDays.present ? repeatDays.value : this.repeatDays,
         notes: notes.present ? notes.value : this.notes,
         position: position ?? this.position,
         createdAt: createdAt.present ? createdAt.value : this.createdAt,
@@ -663,6 +724,11 @@ class Task extends DataClass implements Insertable<Task> {
       reminder: data.reminder.present ? data.reminder.value : this.reminder,
       dueDate: data.dueDate.present ? data.dueDate.value : this.dueDate,
       repeat: data.repeat.present ? data.repeat.value : this.repeat,
+      repeatCustom: data.repeatCustom.present
+          ? data.repeatCustom.value
+          : this.repeatCustom,
+      repeatDays:
+          data.repeatDays.present ? data.repeatDays.value : this.repeatDays,
       notes: data.notes.present ? data.notes.value : this.notes,
       position: data.position.present ? data.position.value : this.position,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
@@ -683,6 +749,8 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('reminder: $reminder, ')
           ..write('dueDate: $dueDate, ')
           ..write('repeat: $repeat, ')
+          ..write('repeatCustom: $repeatCustom, ')
+          ..write('repeatDays: $repeatDays, ')
           ..write('notes: $notes, ')
           ..write('position: $position, ')
           ..write('createdAt: $createdAt, ')
@@ -703,6 +771,8 @@ class Task extends DataClass implements Insertable<Task> {
       reminder,
       dueDate,
       repeat,
+      repeatCustom,
+      repeatDays,
       notes,
       position,
       createdAt,
@@ -721,6 +791,8 @@ class Task extends DataClass implements Insertable<Task> {
           other.reminder == this.reminder &&
           other.dueDate == this.dueDate &&
           other.repeat == this.repeat &&
+          other.repeatCustom == this.repeatCustom &&
+          other.repeatDays == this.repeatDays &&
           other.notes == this.notes &&
           other.position == this.position &&
           other.createdAt == this.createdAt &&
@@ -738,6 +810,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<DateTime?> reminder;
   final Value<DateTime?> dueDate;
   final Value<String?> repeat;
+  final Value<String?> repeatCustom;
+  final Value<String?> repeatDays;
   final Value<String?> notes;
   final Value<int> position;
   final Value<DateTime?> createdAt;
@@ -753,6 +827,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.reminder = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.repeat = const Value.absent(),
+    this.repeatCustom = const Value.absent(),
+    this.repeatDays = const Value.absent(),
     this.notes = const Value.absent(),
     this.position = const Value.absent(),
     this.createdAt = const Value.absent(),
@@ -769,6 +845,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.reminder = const Value.absent(),
     this.dueDate = const Value.absent(),
     this.repeat = const Value.absent(),
+    this.repeatCustom = const Value.absent(),
+    this.repeatDays = const Value.absent(),
     this.notes = const Value.absent(),
     required int position,
     this.createdAt = const Value.absent(),
@@ -786,6 +864,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<DateTime>? reminder,
     Expression<DateTime>? dueDate,
     Expression<String>? repeat,
+    Expression<String>? repeatCustom,
+    Expression<String>? repeatDays,
     Expression<String>? notes,
     Expression<int>? position,
     Expression<DateTime>? createdAt,
@@ -802,6 +882,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (reminder != null) 'reminder': reminder,
       if (dueDate != null) 'due_date': dueDate,
       if (repeat != null) 'repeat': repeat,
+      if (repeatCustom != null) 'repeat_custom': repeatCustom,
+      if (repeatDays != null) 'repeat_days': repeatDays,
       if (notes != null) 'notes': notes,
       if (position != null) 'position': position,
       if (createdAt != null) 'created_at': createdAt,
@@ -820,6 +902,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       Value<DateTime?>? reminder,
       Value<DateTime?>? dueDate,
       Value<String?>? repeat,
+      Value<String?>? repeatCustom,
+      Value<String?>? repeatDays,
       Value<String?>? notes,
       Value<int>? position,
       Value<DateTime?>? createdAt,
@@ -835,6 +919,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
       reminder: reminder ?? this.reminder,
       dueDate: dueDate ?? this.dueDate,
       repeat: repeat ?? this.repeat,
+      repeatCustom: repeatCustom ?? this.repeatCustom,
+      repeatDays: repeatDays ?? this.repeatDays,
       notes: notes ?? this.notes,
       position: position ?? this.position,
       createdAt: createdAt ?? this.createdAt,
@@ -875,6 +961,12 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (repeat.present) {
       map['repeat'] = Variable<String>(repeat.value);
     }
+    if (repeatCustom.present) {
+      map['repeat_custom'] = Variable<String>(repeatCustom.value);
+    }
+    if (repeatDays.present) {
+      map['repeat_days'] = Variable<String>(repeatDays.value);
+    }
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
@@ -903,6 +995,8 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('reminder: $reminder, ')
           ..write('dueDate: $dueDate, ')
           ..write('repeat: $repeat, ')
+          ..write('repeatCustom: $repeatCustom, ')
+          ..write('repeatDays: $repeatDays, ')
           ..write('notes: $notes, ')
           ..write('position: $position, ')
           ..write('createdAt: $createdAt, ')
@@ -1349,6 +1443,8 @@ typedef $TasksCreateCompanionBuilder = TasksCompanion Function({
   Value<DateTime?> reminder,
   Value<DateTime?> dueDate,
   Value<String?> repeat,
+  Value<String?> repeatCustom,
+  Value<String?> repeatDays,
   Value<String?> notes,
   required int position,
   Value<DateTime?> createdAt,
@@ -1365,6 +1461,8 @@ typedef $TasksUpdateCompanionBuilder = TasksCompanion Function({
   Value<DateTime?> reminder,
   Value<DateTime?> dueDate,
   Value<String?> repeat,
+  Value<String?> repeatCustom,
+  Value<String?> repeatDays,
   Value<String?> notes,
   Value<int> position,
   Value<DateTime?> createdAt,
@@ -1437,6 +1535,12 @@ class $TasksFilterComposer extends Composer<_$AppDB, Tasks> {
 
   ColumnFilters<String> get repeat => $composableBuilder(
       column: $table.repeat, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get repeatCustom => $composableBuilder(
+      column: $table.repeatCustom, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get repeatDays => $composableBuilder(
+      column: $table.repeatDays, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnFilters(column));
@@ -1528,6 +1632,13 @@ class $TasksOrderingComposer extends Composer<_$AppDB, Tasks> {
   ColumnOrderings<String> get repeat => $composableBuilder(
       column: $table.repeat, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<String> get repeatCustom => $composableBuilder(
+      column: $table.repeatCustom,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get repeatDays => $composableBuilder(
+      column: $table.repeatDays, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get notes => $composableBuilder(
       column: $table.notes, builder: (column) => ColumnOrderings(column));
 
@@ -1595,6 +1706,12 @@ class $TasksAnnotationComposer extends Composer<_$AppDB, Tasks> {
 
   GeneratedColumn<String> get repeat =>
       $composableBuilder(column: $table.repeat, builder: (column) => column);
+
+  GeneratedColumn<String> get repeatCustom => $composableBuilder(
+      column: $table.repeatCustom, builder: (column) => column);
+
+  GeneratedColumn<String> get repeatDays => $composableBuilder(
+      column: $table.repeatDays, builder: (column) => column);
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
@@ -1683,6 +1800,8 @@ class $TasksTableManager extends RootTableManager<
             Value<DateTime?> reminder = const Value.absent(),
             Value<DateTime?> dueDate = const Value.absent(),
             Value<String?> repeat = const Value.absent(),
+            Value<String?> repeatCustom = const Value.absent(),
+            Value<String?> repeatDays = const Value.absent(),
             Value<String?> notes = const Value.absent(),
             Value<int> position = const Value.absent(),
             Value<DateTime?> createdAt = const Value.absent(),
@@ -1699,6 +1818,8 @@ class $TasksTableManager extends RootTableManager<
             reminder: reminder,
             dueDate: dueDate,
             repeat: repeat,
+            repeatCustom: repeatCustom,
+            repeatDays: repeatDays,
             notes: notes,
             position: position,
             createdAt: createdAt,
@@ -1715,6 +1836,8 @@ class $TasksTableManager extends RootTableManager<
             Value<DateTime?> reminder = const Value.absent(),
             Value<DateTime?> dueDate = const Value.absent(),
             Value<String?> repeat = const Value.absent(),
+            Value<String?> repeatCustom = const Value.absent(),
+            Value<String?> repeatDays = const Value.absent(),
             Value<String?> notes = const Value.absent(),
             required int position,
             Value<DateTime?> createdAt = const Value.absent(),
@@ -1731,6 +1854,8 @@ class $TasksTableManager extends RootTableManager<
             reminder: reminder,
             dueDate: dueDate,
             repeat: repeat,
+            repeatCustom: repeatCustom,
+            repeatDays: repeatDays,
             notes: notes,
             position: position,
             createdAt: createdAt,

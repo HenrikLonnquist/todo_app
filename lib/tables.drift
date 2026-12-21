@@ -17,7 +17,9 @@ CREATE TABLE tasks(
     is_starred BOOLEAN DEFAULT 0,
     reminder DATETIME,
     due_date DATETIME,
-    repeat TEXT CHECK(repeat IN('daily', 'weekly', 'monthly')), 
+    repeat TEXT CHECK(repeat IN('daily', 'weekdays', 'weekends', 'weekly', 'monthly', 'yearly', 'custom')), 
+    repeat_custom TEXT, -- "2 week"
+    repeat_days TEXT, -- "1,3,5" (Mon=1, Wed=3, Fri=5) - null when unit isn't week.
     notes TEXT,
     position INT NOT NULL, --sorting within list
     created_at DATETIME, --DEFAULT CURRENT_TIMESTAMP: not working, format error
