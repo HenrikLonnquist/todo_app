@@ -16,6 +16,9 @@ import 'package:todo_app/nav_controller.dart';
 import 'dart:math' as math;
 
 
+// TODO: While right sidepanel is open and you delete another task it gets closed - FIX THIS
+
+
 
 class SpecialLists {
   static const int myDay = 1;
@@ -126,7 +129,8 @@ class _NavigationPanel2State extends State<NavigationPanel2> {
       bottomBar: Material(
         type: MaterialType.transparency,
         child: ListTile(
-          title: Text("New list +"),
+          leading: Icon(Icons.add, color: Colors.white, size: 20),
+          title: Text("New list"),
           hoverColor: Colors.grey.shade800,
           onTap: () async {
             
@@ -146,7 +150,10 @@ class _NavigationPanel2State extends State<NavigationPanel2> {
             });
 
             if(!mounted) return print("Error: not mounted");
-            context.read<NavController>().setNavListNameAndIndex(newList.name!, newList.id);
+            
+            setState(() {
+              context.read<NavController>().setNavListNameAndIndex(newList.name!, newList.id);
+            });
             
           },
         ),
@@ -194,6 +201,7 @@ class _NavigationPanel2State extends State<NavigationPanel2> {
           
                       if (data.isEmpty) {
                         return Center(
+                          // TODO: Maybe make this into a button for adding a new user list
                           child: Text(
                             "Add a new list",
                             style: TextStyle(
