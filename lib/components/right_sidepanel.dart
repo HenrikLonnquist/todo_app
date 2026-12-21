@@ -4,7 +4,9 @@ import 'dart:async';
 
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 // import 'package:todo_app/components/task_list.dart';
 import 'package:todo_app/components/title_field.dart';
@@ -86,7 +88,7 @@ class TaskInfo extends StatefulWidget {
 
 class _TaskInfoState extends State<TaskInfo> {
 
-  final List<String> customRepeatList = ["daily", "weekdays", "weekly", "monthly", "yearly", "custom: datetime"];
+
 
   final MenuController _reminderMenuController = MenuController();
   final MenuController _dueDateMenuController = MenuController();
@@ -170,8 +172,7 @@ class _TaskInfoState extends State<TaskInfo> {
         final parentTask = task![0];
         
         final subTasks = snapshot.data!.where((t) => t.parentId == parentTask.id).toList();
-        
-    
+
         return Visibility(
           visible: isPanelOpen,
           maintainState: true,
@@ -337,7 +338,7 @@ class _TaskInfoState extends State<TaskInfo> {
 
                     // MARK: Add To My Day
                     CustomTileTaskInfo(
-                      title: (parentTask.addedToMyDay ?? false) ? "Added in My Day" : "Add to My Day",
+                      title: Text((parentTask.addedToMyDay ?? false) ? "Added in My Day" : "Add to My Day"),
                       currentTask: parentTask,
                       tileOnPressedStayEnabledAfter: parentTask.addedToMyDay == true ? false : true,
                       addedToMyDay: parentTask.addedToMyDay,
@@ -367,9 +368,9 @@ class _TaskInfoState extends State<TaskInfo> {
                           },
                           showTime: true,
                           child: CustomTileTaskInfo(
-                            title: parentTask.reminder != null 
+                            title: Text(parentTask.reminder != null 
                             ? "Remind me at ${DateFormat("Hm").format(parentTask.reminder!)}"
-                            :  "Remind me",
+                            : "Remind me"),
                             subTitle: parentTask.reminder != null
                             ? DateFormat("EEE, d MMM y").format(parentTask.reminder!)
                             : null,
@@ -388,7 +389,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         //TODO: make the text a little smaller, 2-5 smaller
                         CustomTileTaskInfo(
                           //TODO: increment time.now with +3
-                          title: "Later today at N:00",
+                          title: Text(("Later today at N:00")),
                           currentTask: parentTask,
                           tileOnPressed: () {
 
@@ -401,7 +402,7 @@ class _TaskInfoState extends State<TaskInfo> {
                           },
                         ),
                         CustomTileTaskInfo(
-                          title: "Tomorrow - 9:00 ",
+                          title: Text("Tomorrow - 9:00 "),
                           currentTask: parentTask,
                           tileOnPressed: () {
 
@@ -414,7 +415,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
 
                         CustomTileTaskInfo(
-                          title: "Next Monday - 9am?",
+                          title: Text("Next Monday - 9am?"),
                           currentTask: parentTask,
                           tileOnPressed: () {
 
@@ -436,7 +437,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
 
                         CustomTileTaskInfo(
-                          title: "Next Week -- (same weekday)",
+                          title: Text("Next Week -- (same weekday)"),
                           currentTask: parentTask,
                           tileOnPressed: () {
 
@@ -450,7 +451,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                         
                         CustomTileTaskInfo(
-                          title: "Choose",
+                          title: Text("Choose"),
                           currentTask: parentTask,
                           tileOnPressed: () async {
                         
@@ -485,9 +486,9 @@ class _TaskInfoState extends State<TaskInfo> {
                           child: CustomTileTaskInfo(
                             currentTask: parentTask,
                             dueDate: parentTask.dueDate,
-                            title: parentTask.dueDate != null 
+                            title: Text(parentTask.dueDate != null 
                             ? "Due ${DateFormat("EEE, d MMM y").format(parentTask.dueDate!)}"
-                            : "Add due date",
+                            : "Add due date"),
                             tileOnPressed: () {
                               _dueDateMenuController.isOpen ? _dueDateMenuController.close() : _dueDateMenuController.open();
                             },
@@ -497,7 +498,7 @@ class _TaskInfoState extends State<TaskInfo> {
                       menuChildren: [
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Due Today - ${DateFormat("EEE").format(now)}",
+                          title: Text("Due Today - ${DateFormat("EEE").format(now)}"),
                           tileOnPressed: () async {
                             _dueDateMenuController.close();
                             await db.updateTask(
@@ -508,7 +509,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Due Tomorrow - ${DateFormat("EEE").format(now.add(Duration(days: 1)))}",
+                          title: Text("Due Tomorrow - ${DateFormat("EEE").format(now.add(Duration(days: 1)))}"),
                           tileOnPressed: () async {
                             _dueDateMenuController.close();
                             await db.updateTask(
@@ -519,7 +520,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Due Next Week - ${DateFormat("EEE").format(now.add(Duration(days: 7)))}",
+                          title: Text("Due Next Week - ${DateFormat("EEE").format(now.add(Duration(days: 7)))}"),
                           tileOnPressed: () async {
                             _dueDateMenuController.close();
                             await db.updateTask(
@@ -531,7 +532,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         //* Updating db happens in the menu anchor builder
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Choose",
+                          title: Text("Choose"),
                           tileOnPressed: () {
                             _dueDateCalendarController.show();
                           },
@@ -552,85 +553,49 @@ class _TaskInfoState extends State<TaskInfo> {
                         backgroundColor: WidgetStateProperty.fromMap({WidgetState.any: Colors.grey.shade800}),
                       ),
                       builder: (context, controller, child) {
+                        
                         //TODO: create an custom class for selecting custom repeat date
-                        return OverlayPortal(
+                        return OverlayRepeatCustomDate(
                           controller: _repeatCustomController,
-                          overlayChildBuilder: (context) {
+                          anchorKey: _repeatAnchorKey,
+                          taskRepeatCustom: parentTask.repeatCustom,
+                          optionWeekDays: parentTask.repeatDays,
+                          onSave: (value) async {
 
-                            final box = _repeatAnchorKey.currentContext!.findRenderObject() as RenderBox;
-                            final size = box.size;
-                            final offset = box.localToGlobal(Offset.zero);
+                            print(value);
 
-                            final repeatCustomOffset = Offset(offset.dx, offset.dy + size.height);
-
-                            return Stack(
-                              children: [
-                                Positioned.fill(
-                                  child: GestureDetector(
-                                    behavior: HitTestBehavior.translucent,
-                                    onTap: () {
-                                      _repeatCustomController.hide();
-                                    },
-                                  ),
-                                ),
-                                Positioned(
-                                  top: repeatCustomOffset.dy,
-                                  left: repeatCustomOffset.dx,
-                                  child: Container(
-                                    color: Colors.grey.shade800,
-                                    child: Column(
-                                      children: [
-                                        Text("Repeat every.."),
-                                        Row(
-                                          children: [
-                                            // TextField
-                                            // TextField(),
-
-                                            // Dropdownmenu
-                                            DropdownButton(
-                                              value: parentTask.repeat,
-                                              onChanged: (value) {},
-                                              items: customRepeatList.map<DropdownMenuItem>((String value) {
-                                                return DropdownMenuItem();
-                                              }).toList(),
-                                            ),
-                                          ],
-                                        ),
-                                        Row(
-                                          children:[
-                                            // Cancel
-                                            TextButton(
-                                              onPressed: () {
-                                                _repeatCustomController.hide();
-                                              },
-                                              style: ButtonStyle(),
-                                              child: Text("Cancel")
-                                            ),
-
-                                            // Save
-                                            TextButton(
-                                              onPressed: () {
-                                                _repeatCustomController.hide();
-                                                // convert selected to string
-                                                // update db task repeat 
-                                              },
-                                              style: ButtonStyle(),
-                                              child: Text("Save")
-                                            ),
-                                          ]
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-
-                          }, 
+                            // await db.updateTask(
+                            //   parentTask.id,
+                            //   repeat: Value(value),
+                            // );
+                          },
                           child: CustomTileTaskInfo(
                             currentTask: parentTask,
                             repeat: parentTask.repeat,
-                            title: parentTask.repeat ?? "Repeat",
+                            title: parentTask.repeatCustom != null 
+                            ? Text("Every ${parentTask.repeatCustom!}")
+                            : Text( parentTask.repeat ?? "Repeat"),
+                            //TODO: adapt to the options available in repeat options,
+                            // E.g: Weekdays > Mon, Tue, Wed, Thu, Fri,
+                            // E.g: Week > Mon, Thu, Sat,
+
+
+                            //! What am I trying to do here with parentTask.duedate?
+                            subTitle: (parentTask.repeat != null && parentTask.dueDate != null)
+                            ? switch(parentTask.repeat!) {
+
+                              "daily" => null,
+                              "weekdays" => "Mon, Tue, Wed, Thu, Fri",
+                              "weekly" => DateFormat("EEEE").format(parentTask.dueDate!),
+                              "monthly" => null,
+                              "yearly" => null, 
+                              "custom" => parentTask.repeatCustom
+                              ,  // days of the week
+                              _ => parentTask.repeat,
+                              
+                            }
+                            : null,
+                            // subTitle: parentTask.repeat != null ?  DateFormat("EEE").format(parentTask.dueDate!) : null,
                             tileOnPressed: () {
                               _repeatMenuController.isOpen ? _repeatMenuController.close() : _repeatMenuController.open();
                             },
@@ -640,7 +605,7 @@ class _TaskInfoState extends State<TaskInfo> {
                       menuChildren: [
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Daily",
+                          title: Text("Daily"),
                           tileOnPressed: () async {
 
                             _repeatMenuController.close();
@@ -656,7 +621,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Weekdays",
+                          title: Text("Weekdays"),
                           tileOnPressed: () async {
 
                             _repeatMenuController.close();
@@ -669,7 +634,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Weekly",
+                          title: Text("Weekly"),
                           tileOnPressed: () async {
 
                             _repeatMenuController.close();
@@ -682,7 +647,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Monthly",
+                          title: Text("Monthly"),
                           tileOnPressed: () async {
 
                             _repeatMenuController.close();
@@ -695,7 +660,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Yearly",
+                          title: Text("Yearly"),
                           tileOnPressed: () async {
 
                             _repeatMenuController.close();
@@ -710,7 +675,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: "Custom",
+                          title: Text("Custom"),
                           tileOnPressed: () async {
                         
                             _repeatMenuController.close();
@@ -745,39 +710,251 @@ class _TaskInfoState extends State<TaskInfo> {
 }
 
 //MARK: CustomOverlayRepeatDate
-class CustomOverlayRepeatDate extends StatefulWidget {
-  const CustomOverlayRepeatDate({
+class OverlayRepeatCustomDate extends StatefulWidget {
+  const OverlayRepeatCustomDate({
     super.key,
+    this.taskRepeatCustom,
+    required this.controller,
+    required this.anchorKey,
     required this.child,
+    required this.onSave,
+    this.optionWeekDays,
   });
 
   final Widget? child;
+  // final String? taskRepeatCustomValue;
+  final String? taskRepeatCustom;
+  final String? optionWeekDays;
+  final GlobalKey anchorKey;
+  final OverlayPortalController controller;
+  final Function(String?) onSave;
 
   @override
-  State<CustomOverlayRepeatDate> createState() => _CustomOverlayRepeatDateState();
+  State<OverlayRepeatCustomDate> createState() => _OverlayRepeatCustomDateState();
 }
 
-class _CustomOverlayRepeatDateState extends State<CustomOverlayRepeatDate> {
+class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
 
-  final OverlayPortalController _controller = OverlayPortalController();
+  final List<String> dropdownList = ["day", "week", "month", "year"];
+  late String repeatCustomUnit;
+  int numRepeat = 1;
+  List<String> daysOfTheWeekPicked = [];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    
+    //TODO: need to split and parse the content of repeat custom value
+    if (widget.taskRepeatCustom != null) {
+      
+      final splitValue = widget.taskRepeatCustom!.split(" ");
+      numRepeat = int.parse(splitValue[0]);
+      repeatCustomUnit = splitValue[1];
+      
+    } else {
+      repeatCustomUnit = dropdownList.first;
+    }
+    
+  }
 
   @override
   Widget build(BuildContext context) {
     return OverlayPortal(
-      controller: _controller,
+      controller: widget.controller,
       overlayChildBuilder: (context) {
-        return Container(
-          width: 50,
-          height: 50,
-          color: Colors.red,
+
+        final box = widget.anchorKey.currentContext!.findRenderObject() as RenderBox;
+        final size = box.size;
+        final offset = box.localToGlobal(Offset.zero);
+
+        final repeatCustomOffset = Offset(offset.dx, offset.dy + size.height);
+
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTap: () {
+                  widget.controller.hide();
+                },
+              ),
+            ),
+            Positioned(
+              top: repeatCustomOffset.dy,
+              left: repeatCustomOffset.dx,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade900,
+                  shape: BoxShape.rectangle,
+                  border: Border.all(color: Colors.white.withAlpha(100), width: 1,),
+                  borderRadius: BorderRadius.circular(4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey,
+                      offset: Offset(0.0, 1.0), //(x,y)
+                      blurRadius: 1.0,
+                    ),
+                  ],
+                ),
+                width: 250,
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    children: [
+                      Text(
+                        "Repeat every..",
+                        style: TextStyle(
+                          color: Colors.white.withAlpha(200),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          // TextField
+                          Expanded(
+                            flex: 2,
+                            child: Container(
+                              color: Colors.white,
+                              child: TextField(
+                                
+                                onSubmitted: (value) {
+                                  // assign value to some variable
+                                },
+                                //TODO: make it so that you can only type in number.
+                                inputFormatters: [
+                                  FilteringTextInputFormatter.digitsOnly
+                                ],
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                  overflow: TextOverflow.ellipsis,
+                                  // fontFamily: ,                    
+                                ),
+                                decoration: InputDecoration(
+                                  isCollapsed: true,
+                                  contentPadding: EdgeInsets.fromLTRB(8, 8, 5, 8),
+                                  floatingLabelBehavior: FloatingLabelBehavior.never,
+                                ),
+                              ),
+                            ),
+                          ),
+                  
+                          //SPACER
+                          SizedBox(width: 10),
+                          // Dropdownmenu
+                          Expanded(
+                            flex: 8,
+                            child: Container(
+                              margin: EdgeInsetsGeometry.all(10),
+                              color: Colors.grey.shade700,
+                              child: DropdownButton(
+                                value: repeatCustomUnit,
+                                onChanged: (value) {
+                                  setState(() {
+                                    //! It's not changing after selecting
+                                    repeatCustomUnit = value!;
+                                  });
+                                },
+                                items: dropdownList.map<DropdownMenuItem<String>>((String value) {
+                                  return DropdownMenuItem<String>(
+                                    value: value,
+                                    child: Text(value)
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      if (repeatCustomUnit == "week") 
+                        GridView.builder(
+                          shrinkWrap: true,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 5,
+                            crossAxisSpacing: 2,
+                            mainAxisSpacing: 2,
+                          ),
+                          itemCount: 7,
+                          itemBuilder: (context, count) {
+                            return TextButton(
+                              onPressed: () {},
+                              child: Text("Hello", style:TextStyle(color: Colors.white))
+                            );
+                          },
+                          // children: [
+                          //   TextButton(
+                          //     onPressed: () {},
+                          //     child: Text("Hello", style: TextStyle(color: Colors.white)),
+                          //   ),
+                          //   // for (int i = 0; i < 7; i++) TextButton(
+                          //   //   onPressed: () {},
+                          //   //   child: Text(
+                          //   //     "$i"
+                          //   //   ),
+                          //   // ),
+                          // ],
+                        ),
+
+
+                      Row(
+                        children:[
+                          // Cancel
+                          TextButton(
+                            onPressed: () {
+                              widget.controller.hide();
+                            },
+                            style: ButtonStyle(
+                              foregroundColor: WidgetStateColor.fromMap({
+                                WidgetState.any : Colors.grey.shade800,
+                              }),
+                              backgroundColor: WidgetStateColor.fromMap({
+                                WidgetState.any : Colors.grey.shade800,
+                              }),
+                              shape: WidgetStateOutlinedBorder.fromMap({
+                                WidgetState.any : RoundedRectangleBorder(
+                                  borderRadius: BorderRadiusGeometry.circular(4),
+                                )
+                              }),
+                            ),
+                            child: Text(
+                              "Cancel",
+                              style: TextStyle(
+                                color: Colors.white.withAlpha(200),
+                              ),
+                            )
+                          ),
+
+                          TextButton(
+                            onPressed: () {
+                              widget.controller.hide();
+                              widget.onSave.call(repeatCustomUnit);
+                                  
+                            },
+                            style: ButtonStyle(),
+                            child: Text(
+                              "Save",
+                              style: TextStyle(
+                                color: Colors.white.withAlpha(200),
+                              ),
+                            )
+                          ),
+                        ]
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
-      },
+      }, 
       child: widget.child,
     );
   }
 }
 
-//MARK: CustomTile - options
+//MARK: CustomTile - task options
 class CustomTileTaskInfo extends StatelessWidget {
   const CustomTileTaskInfo({
     super.key,
@@ -798,7 +975,7 @@ class CustomTileTaskInfo extends StatelessWidget {
     this.notes,
   });
   
-  final String? title;
+  final Text? title;
   final String? subTitle;
   final Task currentTask;
 
@@ -816,7 +993,6 @@ class CustomTileTaskInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final db = context.read<AppDB>();
 
     //TODO: rename variable to something more fitting, because its being used not only for trailingbutton.
     final bool enableTrailingButton = (addedToMyDay != null && addedToMyDay == true) ||
@@ -830,7 +1006,7 @@ class CustomTileTaskInfo extends StatelessWidget {
         //TODO: make it more "visible", something that highlights that its in my day
         Expanded(
           child: ListTile(
-            title: title != null ? Text(title!) : null,
+            title: title,
             subtitle: subTitle != null ? Text(subTitle!) :  null,
             subtitleTextStyle: TextStyle(
               fontSize: 10,
@@ -845,6 +1021,10 @@ class CustomTileTaskInfo extends StatelessWidget {
             onTap: tileOnPressedStayEnabledAfter ? tileOnPressed : null,
           ),
         ),
+
+
+        //TODO: separate class?
+        // Delete button - duedate
         Visibility(
           visible: enableTrailingButton,
           child: TextButton(
@@ -860,12 +1040,14 @@ class CustomTileTaskInfo extends StatelessWidget {
             ),
             onPressed: () async {
 
+              final db = context.read<AppDB>();
+
               await db.updateTask(
                 currentTask.id,
                 addedToMyDay: addedToMyDay != null ? Value(null) : const Value.absent(),
                 reminder: reminder != null ? Value(null) : const Value.absent(),
                 dueDate: dueDate != null ? Value(null) : const Value.absent(),
-                repeat: repeat != null ? Value(null) : const Value.absent(),
+                repeat: (repeat != null || dueDate != null) ? Value(null) : const Value.absent(),
                 // notes: notes != null ? Value(null) : const Value.absent(),
 
               );
