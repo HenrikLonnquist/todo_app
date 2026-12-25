@@ -832,11 +832,11 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
                               color: Colors.white,
                               child: TextField(
                                 controller: daysController,
-                                onSubmitted: (value) {
-                                  // send the values picked to DB
-                                },
+                                // onSubmitted: (value) {},
+                                //TODO: limit the number to 999?
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly
+
                                 ],
                                 style: TextStyle(
                                   fontSize: 16,
@@ -892,6 +892,7 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
                           itemCount: 7,
                           itemBuilder: (context, count) {
                             return TextButton(
+                            //TODO: Make the buttons smaller.
                               style: ButtonStyle(
                                 shape: WidgetStateOutlinedBorder.fromMap({
                                   WidgetState.any : RoundedRectangleBorder(),
