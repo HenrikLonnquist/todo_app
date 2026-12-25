@@ -173,6 +173,7 @@ class _TaskInfoState extends State<TaskInfo> {
         
         final subTasks = snapshot.data!.where((t) => t.parentId == parentTask.id).toList();
 
+
         return Visibility(
           visible: isPanelOpen,
           maintainState: true,
@@ -340,8 +341,17 @@ class _TaskInfoState extends State<TaskInfo> {
                     CustomTileTaskInfo(
                       title: Text((parentTask.addedToMyDay ?? false) ? "Added in My Day" : "Add to My Day"),
                       currentTask: parentTask,
-                      tileOnPressedStayEnabledAfter: parentTask.addedToMyDay == true ? false : true,
                       addedToMyDay: parentTask.addedToMyDay,
+                      tileOnPressedStayEnabledAfter: parentTask.addedToMyDay == true ? false : true,
+                      tileOnPressed: () async {
+                        
+                        // updates task to add to my day
+                        await db.updateTask(
+                          parentTask.id,
+                          addedToMyDay: Value(true),
+                        );
+                      },
+                      
                     ),
 
                     SizedBox(height: 10),
@@ -988,7 +998,7 @@ class CustomTileTaskInfo extends StatelessWidget {
     this.tileOnPressed,
     this.buttonOnPressed,
     
-    /// Stays clickable/actionable after having setting the option 
+    /// Stays clickable/actionable after having set the option 
     /// to something(adding to my day, setting an reminder, etc..)
     this.tileOnPressedStayEnabledAfter = true, 
     
@@ -1024,6 +1034,8 @@ class CustomTileTaskInfo extends StatelessWidget {
       dueDate != null ||
       repeat != null ||
       notes != null;
+
+
 
     return Row(
       children: [
