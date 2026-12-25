@@ -17,6 +17,13 @@ import 'dart:math' as math;
 
 
 // TODO: While right sidepanel is open and you delete another task it gets closed - FIX THIS
+// TODO: Might wanna build a faster mini calendar for choosing a date. The current one I'm using is kinda slow.
+/*  
+TODO: When switching between lists, the tasks stays a little than it should. Like you can still see the task(s) even when
+the name of the list has changed. Might need to change the order(remove tasks then change name > change name then add tasks) or 
+add a delay to name change.
+
+*/
 
 
 
