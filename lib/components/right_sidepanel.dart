@@ -736,13 +736,16 @@ class OverlayRepeatCustomDate extends StatefulWidget {
 class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
 
   final List<String> dropdownList = ["day", "week", "month", "year"];
+  final List<String> daysOfTheWeek = ["Mon", "Tue", "Wed", "Thur", "Fri", "Sat", "Sun"];
   late String repeatCustomUnit;
   int numRepeat = 1;
   List<String> daysOfTheWeekPicked = [];
+  final TextEditingController daysController = TextEditingController();
+
+
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     
     //TODO: need to split and parse the content of repeat custom value
@@ -750,13 +753,22 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
       
       final splitValue = widget.taskRepeatCustom!.split(" ");
       numRepeat = int.parse(splitValue[0]);
+      daysController.value = TextEditingValue(text: splitValue[0]);
       repeatCustomUnit = splitValue[1];
       
     } else {
-      repeatCustomUnit = dropdownList.first;
+      repeatCustomUnit = dropdownList[1];
+      daysController.value = TextEditingValue(text: numRepeat.toString());
     }
     
   }
+
+  @override
+  void dispose() {
+    daysController.dispose();
+    super.dispose();
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -769,6 +781,7 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
         final offset = box.localToGlobal(Offset.zero);
 
         final repeatCustomOffset = Offset(offset.dx, offset.dy + size.height);
+
 
         return Stack(
           children: [
@@ -808,6 +821,8 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
                           color: Colors.white.withAlpha(200),
                         ),
                       ),
+
+                      // User input
                       Row(
                         children: [
                           // TextField
@@ -816,11 +831,10 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
                             child: Container(
                               color: Colors.white,
                               child: TextField(
-                                
+                                controller: daysController,
                                 onSubmitted: (value) {
-                                  // assign value to some variable
+                                  // send the values picked to DB
                                 },
-                                //TODO: make it so that you can only type in number.
                                 inputFormatters: [
                                   FilteringTextInputFormatter.digitsOnly
                                 ],
@@ -840,8 +854,8 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
                             ),
                           ),
                   
-                          //SPACER
                           SizedBox(width: 10),
+
                           // Dropdownmenu
                           Expanded(
                             flex: 8,
@@ -871,34 +885,42 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
                         GridView.builder(
                           shrinkWrap: true,
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 5,
-                            crossAxisSpacing: 2,
-                            mainAxisSpacing: 2,
+                            crossAxisCount: 4,
+                            crossAxisSpacing: 1,
+                            mainAxisSpacing: 3,
                           ),
                           itemCount: 7,
                           itemBuilder: (context, count) {
                             return TextButton(
-                              onPressed: () {},
-                              child: Text("Hello", style:TextStyle(color: Colors.white))
+                              style: ButtonStyle(
+                                shape: WidgetStateOutlinedBorder.fromMap({
+                                  WidgetState.any : RoundedRectangleBorder(),
+                                }),
+                                backgroundColor: WidgetStateColor.fromMap({
+                                  WidgetState.any : (daysOfTheWeekPicked.contains(daysOfTheWeek[count])) ? Colors.blue :Colors.grey.shade800,
+                                }),
+                              ),
+                              onPressed: () {
+                                
+                                setState(() {
+
+                                  if (daysOfTheWeekPicked.contains(daysOfTheWeek[count])) {
+                                    daysOfTheWeekPicked.remove(daysOfTheWeek[count]);
+                                  } else {
+                                    daysOfTheWeekPicked.add(daysOfTheWeek[count]);
+                                  }
+
+                                });
+                              },
+                              child: Text(daysOfTheWeek[count], style:TextStyle(color: Colors.white))
                             );
                           },
-                          // children: [
-                          //   TextButton(
-                          //     onPressed: () {},
-                          //     child: Text("Hello", style: TextStyle(color: Colors.white)),
-                          //   ),
-                          //   // for (int i = 0; i < 7; i++) TextButton(
-                          //   //   onPressed: () {},
-                          //   //   child: Text(
-                          //   //     "$i"
-                          //   //   ),
-                          //   // ),
-                          // ],
                         ),
 
-
+                      
                       Row(
                         children:[
+                          
                           // Cancel
                           TextButton(
                             onPressed: () {
@@ -925,6 +947,7 @@ class _OverlayRepeatCustomDateState extends State<OverlayRepeatCustomDate> {
                             )
                           ),
 
+                          
                           TextButton(
                             onPressed: () {
                               widget.controller.hide();
@@ -1030,8 +1053,7 @@ class CustomTileTaskInfo extends StatelessWidget {
           child: TextButton(
             style: TextButton.styleFrom(
               padding: EdgeInsetsDirectional.symmetric(vertical: subTitle != null 
-              ? 27
-              : 19),
+              ? 27 : 19),
               backgroundColor: Colors.grey.shade600.withValues(alpha: 0.3),
               overlayColor: Colors.grey.shade600,
               shape: RoundedRectangleBorder(
