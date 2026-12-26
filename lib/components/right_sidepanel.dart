@@ -547,12 +547,24 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                         CustomTileTaskInfo(
                           currentTask: parentTask,
-                          title: Text("Due Next Week - ${DateFormat("EEE").format(now.add(Duration(days: 7)))}"),
+                          title: Text("Due Next Week - ${
+                            parentTask.dueDate != null ? 
+                            DateFormat("EEE").format(parentTask.dueDate!.add(Duration(days: 7)))
+                            : DateFormat("EEE").format(now.add(Duration(days: 7)))
+                          }"),
                           tileOnPressed: () async {
+
+                            DateTime nextWeekDate = now;
+
+                            if(parentTask.dueDate != null) {
+                              nextWeekDate = parentTask.dueDate!;
+                            }
+
                             _dueDateMenuController.close();
+                            
                             await db.updateTask(
                               parentTask.id,
-                              dueDate: Value(now.add(Duration(days: 7))),
+                              dueDate: Value(nextWeekDate.add(Duration(days: 7))),
                             );
                           },
                         ),
