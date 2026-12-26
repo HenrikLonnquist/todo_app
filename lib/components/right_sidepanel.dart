@@ -196,7 +196,7 @@ class _TaskInfoState extends State<TaskInfo> {
                             Navigator.of(context).pop();
                             
                             try {
-                              await (db.delete(db.tasks)..where((task) => task.id.equals(parentTask.id))).go();
+                              await db.deleteTask(parentTask.id);
                             } catch (e) {
                               print(e);
                             }
@@ -260,6 +260,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         },
                       ),
                     ),
+
                     //MARK: SUBTASK
                     if (subTasks.isNotEmpty)
                     //TODO: Make this into a separate class?
@@ -272,7 +273,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         final subTask = subTasks[index];
                 
                         return ListTile(
-                          splashColor: Colors.transparent,
+                          // splashColor: Colors.transparent,
                           tileColor: Colors.grey.shade800.withValues(alpha: 0.2),
                           // hoverColor: Colors.grey.shade800,
                           //TODO: Change color of the checkbox, to white
@@ -290,6 +291,7 @@ class _TaskInfoState extends State<TaskInfo> {
                             },
                           ),
                           title: TitleField(
+                            //TODO: change hightlight color on focus/editmode
                             textSize: 15,
                             completed: subTask.isDone!,
                             inputValue: subTask.title,
@@ -302,6 +304,23 @@ class _TaskInfoState extends State<TaskInfo> {
                               );
                 
                             },
+                          ),
+                          //MARK: Delete/Option subtask
+                          //TODO: Make it into a dropdown widget. Option: delete, raise to main task, mark as complete
+                          trailing: IconButton(
+                            onPressed: () async {
+                              // remove task
+                              try {
+                                await db.deleteTask(subTask.id);
+                              } catch (e) {
+                                print(e);
+                              }
+                            },
+                            icon: Icon(
+                              Icons.more_vert,
+                              size: 20,
+                              color: Colors.white,
+                            ),
                           ),
                         );
                       },
@@ -1108,7 +1127,8 @@ class CustomTileTaskInfo extends StatelessWidget {
             onPressed: () async {
 
               //TODO: want it to close any open menus/windows as well.
-              //* Maybe a call function?
+              // It's for the menu options - doesn't close when removing for ex. duedate while pressing the delete button.
+              //* Maybe a call function would work?
 
               final db = context.read<AppDB>();
 
