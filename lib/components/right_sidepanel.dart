@@ -1,12 +1,9 @@
 // ignore_for_file: avoid_print
 
-import 'dart:async';
-
 import 'package:drift/drift.dart' hide Column;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:path/path.dart';
 import 'package:provider/provider.dart';
 // import 'package:todo_app/components/task_list.dart';
 import 'package:todo_app/components/title_field.dart';
@@ -371,10 +368,12 @@ class _TaskInfoState extends State<TaskInfo> {
                           anchorKey: _reminderAnchorKey,
                           hasDate: parentTask.reminder,
                           onDateTimeChanged: (value) async {
+
                             await db.updateTask(
                               parentTask.id,
                               reminder: Value(value),
                             );
+
                           },
                           showTime: true,
                           child: CustomTileTaskInfo(
@@ -396,18 +395,36 @@ class _TaskInfoState extends State<TaskInfo> {
                       },
                       menuChildren: [
 
-                        //TODO: make the text a little smaller, 2-5 smaller
+                        if (parentTask.reminder == null || (parentTask.reminder != null && parentTask.reminder!.day == parentTask.reminder!.add(Duration(hours: 3)).day))
                         CustomTileTaskInfo(
-                          //TODO: increment time.now with +3
-                          title: Text(("Later today at N:00")),
+                          //TODO: make the text a little smaller, 2-5 smaller
+                          //TODO: hover color to be more noticeable
+                          title: Text(("Later today at ${
+                            parentTask.reminder != null ? 
+                            parentTask.reminder!.add(Duration(hours: 3)).hour : DateTime.now().add(Duration(hours: 3)).hour }:00")),
                           currentTask: parentTask,
-                          tileOnPressed: () {
+                          tileOnPressed: () async {
 
-                            // Adds 3 hours to current itme
-                            final DateTime today = DateTime.now();
-                            final DateTime laterTodayAtN = today.add(Duration(hours: 3));
+                            final DateTime laterTodayAtN;
 
-                            //TODO: update db with new value
+                            // Adds 3 hours to current time or currenly saved in DB
+                            if (parentTask.reminder != null) {
+                              
+                              laterTodayAtN = parentTask.reminder!.add(Duration(hours: 3));
+
+                            } else {
+
+                              final DateTime today = DateTime.now();
+                              laterTodayAtN = today.add(Duration(hours: 3));
+
+                            }
+
+                            _reminderMenuController.close();
+
+                            await db.updateTask(
+                              parentTask.id,
+                              reminder: Value(laterTodayAtN),
+                            );
                             
                           },
                         ),
