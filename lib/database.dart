@@ -260,7 +260,7 @@ class AppDB extends _$AppDB{
 
   Future<void> deleteTask(int taskID) async {
     await transaction(() async {
-      await (delete(tasks)..where((t) => t.id.equals(taskID))).go();
+      await (delete(tasks)..where((t) => t.id.equals(taskID) | t.parentId.equals(taskID))).go();
     },);
   }
 
