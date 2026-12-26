@@ -378,7 +378,7 @@ class _TaskInfoState extends State<TaskInfo> {
                           showTime: true,
                           child: CustomTileTaskInfo(
                             title: Text(parentTask.reminder != null 
-                            ? "Remind me at ${DateFormat("Hm").format(parentTask.reminder!)}"
+                            ? "Remind me at ${DateFormat("Hm").format(parentTask.reminder!.toUtc())}"
                             : "Remind me"),
                             subTitle: parentTask.reminder != null
                             ? DateFormat("EEE, d MMM y").format(parentTask.reminder!)
@@ -395,7 +395,7 @@ class _TaskInfoState extends State<TaskInfo> {
                       },
                       menuChildren: [
 
-                        if (parentTask.reminder == null || (parentTask.reminder != null && parentTask.reminder!.day == parentTask.reminder!.add(Duration(hours: 3)).day))
+                        if (parentTask.reminder == null || parentTask.reminder!.day == parentTask.reminder!.add(Duration(hours: 3)).day)
                         CustomTileTaskInfo(
                           //TODO: make the text a little smaller, 2-5 smaller
                           //TODO: hover color to be more noticeable
@@ -428,15 +428,21 @@ class _TaskInfoState extends State<TaskInfo> {
                             
                           },
                         ),
+                        if (parentTask.reminder == null || parentTask.reminder!.toUtc() != DateTime.utc(DateTime.now().year, DateTime.now().month, (DateTime.now().day + 1), 9, 00,))
                         CustomTileTaskInfo(
-                          title: Text("Tomorrow - 9:00 "),
+                          title: Text("Tomorrow - 9:00"),
                           currentTask: parentTask,
-                          tileOnPressed: () {
+                          tileOnPressed: () async {
 
-                            final today = DateTime.now();
-                            final tomorrowAt9 = DateTime.utc(today.year, today.month, (today.day + 1), 9, 00,);
+                            final DateTime today = DateTime.now();
+                            final DateTime tomorrowAt9 = DateTime.utc(today.year, today.month, (today.day + 1), 9, 0,);
 
-                            return tomorrowAt9;
+                            _reminderMenuController.close();
+
+                            await db.updateTask(
+                              parentTask.id,
+                              reminder: Value(tomorrowAt9),
+                            );
                             
                           },
                         ),
@@ -578,10 +584,7 @@ class _TaskInfoState extends State<TaskInfo> {
                         ),
                       ],
                     ),
-                    // ListTile(
-                    //   title:Text("Due Date"),
-                    //   tileColor: Colors.grey.shade800.withValues(alpha: 0.2),
-                    // ),
+                    
 
                     // MARK: REPEAT
                     MenuAnchor(
@@ -1103,6 +1106,9 @@ class CustomTileTaskInfo extends StatelessWidget {
               ),
             ),
             onPressed: () async {
+
+              //TODO: want it to close any open menus/windows as well.
+              //* Maybe a call function?
 
               final db = context.read<AppDB>();
 
