@@ -258,6 +258,12 @@ class AppDB extends _$AppDB{
           
   }
 
+  Future<void> deleteTask(int taskID) async {
+    await transaction(() async {
+      await (delete(tasks)..where((t) => t.id.equals(taskID))).go();
+    },);
+  }
+
   Future<void> copyTaskToList({
     required int taskID,
     int? toListID,
