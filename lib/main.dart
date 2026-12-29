@@ -634,7 +634,7 @@ class _MainPageState extends State<MainPage> {
   
     return Expanded(
       child: CustomPanel(
-        bgColorPanel: Colors.black,
+        bgColorPanel: Colors.white,
         sidePanelWidth: null,
         topBar: Column(
           children: [
