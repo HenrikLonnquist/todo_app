@@ -1272,7 +1272,7 @@ class _TaskListItemState extends State<TaskListItem> {
       //MARK: Task menuanchor - options
       menuChildren: [
         
-        // Add to My day (copy task to here I guess) (If created in my day tab then copy it to Tasks as well)
+        //MARK: Add to My day (copy task to here I guess) (If created in my day tab then copy it to Tasks as well)
         MenuItemButton(
           leadingIcon: Icon(Icons.wb_sunny_outlined),
           onPressed: () async {
@@ -1286,7 +1286,7 @@ class _TaskListItemState extends State<TaskListItem> {
           child: Text((widget.task.addedToMyDay ?? false) ? "Remove from My Day" : "Add to My Day")
         ),
 
-        // Mark as Important (copy task)
+        //MARK: Mark as Important (copy task)
         //! Issue: Might need another column in DB for Important.
         MenuItemButton(
           leadingIcon: Icon(Icons.star_border),
@@ -1300,7 +1300,7 @@ class _TaskListItemState extends State<TaskListItem> {
           child: Text( (widget.task.isStarred ?? false) ? "Remove importance" : "Mark as Important")
         ),
 
-        // Mark as completed
+        //MARK: Mark as completed
         MenuItemButton(
           leadingIcon: Icon(Icons.check_circle_outline_outlined),
           onPressed: () async {
@@ -1316,7 +1316,7 @@ class _TaskListItemState extends State<TaskListItem> {
         
         Divider(),
         
-        // Due Today - Add todays date and add to myday
+        //MARK: Due Today - Add todays date and add to myday
         MenuItemButton(
           leadingIcon: Icon(Icons.today_outlined),
           onPressed: () async {
@@ -1336,7 +1336,7 @@ class _TaskListItemState extends State<TaskListItem> {
           child: const Text("Due Today")
         ),
 
-        // Due Tomorrow - Add tomorrows date
+        //MARK: Due Tomorrow - Add tomorrows date
         MenuItemButton(
           leadingIcon: Icon(Icons.next_week_outlined),
           onPressed: () async {
@@ -1354,7 +1354,7 @@ class _TaskListItemState extends State<TaskListItem> {
           child: const Text("Due Tomorrow")
         ),
 
-        // Remove Due Date - show if due date exist
+        //MARK: Remove Due Date - show if due date exist
         if (widget.task.dueDate != null)
         MenuItemButton(
           leadingIcon: Icon(Icons.event_busy_outlined),
@@ -1421,7 +1421,7 @@ class _TaskListItemState extends State<TaskListItem> {
           child: const Text("Create new list from this task")
         ),
 
-        // Move task to..  - show a list of lists to move to.
+        //MARK: Move task to..  - show a list of lists to move to.
         //TODO: on hover and hold for 3-5 seconds open list.
         Focus(
           onFocusChange: (hasFocus) {
@@ -1481,7 +1481,7 @@ class _TaskListItemState extends State<TaskListItem> {
           ),
         ),
 
-        // Copy task to..  - show a list of lists to copy to.
+        //MARK: Copy task to..  - show a list of lists to copy to.
         Focus(
           onFocusChange: (hasFocus) {
             if (!hasFocus) _copyTaskSubMenuController.close();
@@ -1541,7 +1541,7 @@ class _TaskListItemState extends State<TaskListItem> {
         ),
         
         Divider(),
-        // Delete task
+        //MARK: Delete Main Task
         MenuItemButton(
           style: ButtonStyle(
             splashFactory: NoSplash.splashFactory,
@@ -1574,7 +1574,7 @@ class _TaskListItemState extends State<TaskListItem> {
                         Navigator.of(context).pop();
                         
                         try {
-                          await (db.delete(db.tasks)..where((task) => task.id.equals(widget.task.id))).go();
+                          await db.deleteTask(widget.task.id);
                         } catch (e) {
                           print(e);
                         }
