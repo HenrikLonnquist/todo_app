@@ -633,145 +633,187 @@ class _MainPageState extends State<MainPage> {
     final String navListName = nav.$2;
   
     return Expanded(
-      child: CustomPanel(
-        bgColorPanel: Colors.red,
-        sidePanelWidth: null,
-        topBar: Column(
-          children: [
-            Row(
-              children: [
-                Icon(Icons.home),
-                
-                //TODO: add a onHover effect. Shows that it is selectable
-                // ID from database > 3 == user lists.
-                Expanded(
-                  child: navIndex > 3
-                  ? TitleField(
-                    inputValue: navListName,
-                    selectAllOnFocus: true,
-                    onChange: (newName) async {
-                      
-                      // Update NavController variable - currentListName
-                      context.read<NavController>().setListName(newName);
-
-                      // Update the db with the new list name.
-                      await db.updateList(
-                        navIndex,
-                        name: Value(newName),
-                      );
-
-                    },
-                  )
-                  :Text(
-                    navListName,
-                    style: TextStyle(
-                      fontSize: 26,
-                      color: Colors.white,
-                      overflow: TextOverflow.ellipsis
-                    ),
-                  ),
-                ),
-                
-
-                Icon(Icons.swap_vert),
-                Icon(Icons.lightbulb),
-                //TODO: Very slow, how can I fix it? I guess make my own no need to make it complicated, just a window and a list of items.
-                //try overriding the animation for this widget, is that even possible?
-                DropdownButton2(
-                  customButton: const Icon(
-                    Icons.more_vert
-                  ),
-                  onChanged: (value) {
-                    
-                  },
-                  items: [
-                    DropdownMenuItem(
-                      onTap: () {
-                        setState(() {
-                          //TODO: find current todoList id
-                          //TODO: DELETE list from database + update ui
-                          // widget.database.delete();
-                        });
-                      },
-                      child: Text("Delete List"),
-                    )
-                  ],
-                  //TODO: Finish the styling
-                  dropdownStyleData: DropdownStyleData(
-                    width: 160,
-                  ),
-                )
-              ],
-            ),
-            if (navIndex == 1) Text("Current Date"), //TODO: Change to actual current Date and change when it's an new day
-          ],
+      child: MenuAnchor(
+        style: MenuStyle(
+          alignment: Alignment.centerLeft,
         ),
-        bottomBar: AddTask(
-          onSubmitted: (title) async {
+        menuChildren: [
+          //TODO: add an section line | which means a whole new listview
+          /* 
+          * Look at notion notes or keep notes for more details. 
+          tldr: Repeated tasks that are not on the same week will not be shown together.
+          Tasks:
+            First section - This week:
+              -task 1
+            Second section - Later:
+              -task 2
+              -task 3
 
-            await db.transaction(() async {
-
-              final row = await db.getMaxPositionAndCountTaskOrList(getTaskMaxPos: true);
-
-              final newPosition = row.maxPos + 1000;
-              // final size = row.count - 3;
-          
-              await db.insertTask(
-                title: title,
-                listID: navIndex < SpecialLists.tasks ? SpecialLists.tasks : navIndex,
-                addedToMyDay: navIndex == SpecialLists.myDay ? true : false,
-                isStarred: navIndex == SpecialLists.important ? true : false,
-                position: newPosition,
-              );
-
-            });
-
-        
-          },
-        ),
-        //MARK: Task items
-        child: Material(
-          type: MaterialType.transparency,
-          child: StreamBuilder(
-            stream: getTaskStream(navIndex, db),
-            builder: (context, snapshot) {
-
-              if (snapshot.hasError) {
-                return Center(
-                  child: Text(
-                    "Error: ${snapshot.error}",
-                    style: TextStyle(
-                      color: Colors.white,
-                    ),
-                  ),
-                );
-              }
-
-              final Map<String, List<Task>> data = snapshot.data ?? {};
-
-              if (data.isEmpty) {
-                return Center(
-                  child: Text(
-                    "No tasks found. Add tasks to the list!",
-                    style: TextStyle(
-                      color: Colors.white,
-                    ),
-                    ),
-                );
-              }
-
-              final List<Task> tasks = data["tasks"] ?? [];
-              final List<Task> completedTasks = data["completedTasks"] ?? [];
-
-              return ReorderableTaskList(
-                listID: navIndex,
-                tasks: tasks,
-                completedTasks: completedTasks,
-              );
-
-            }
+          Completed Tasks:
+            - task 0
+           */
+          MenuItemButton(
+            onPressed: () {
+              print("Added an section line");
+            },
+            child: Text("Add an section line")
           ),
-        ),
+          
+          //TODO: finish this
+          MenuItemButton(
+            onPressed: () {
+              print("pressing menu item 1 - list background");
+            },
+            child: Text("Keep tasks off from My Day")
+          )
+        ],
+        builder: (context, controller, child) {
+          return GestureDetector(
+            onSecondaryTapDown: (details) {
+              controller.isOpen ? controller.close() : controller.open(position: details.localPosition);
+            },
+            child: CustomPanel(
+              bgColorPanel: Colors.black,
+              sidePanelWidth: null,
+              topBar: Column(
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.home),
+                      
+                      //TODO: add a onHover effect. Shows that it is selectable
+                      // ID from database > 3 == user lists.
+                      Expanded(
+                        child: navIndex > 3
+                        ? TitleField(
+                          inputValue: navListName,
+                          selectAllOnFocus: true,
+                          onChange: (newName) async {
+                            
+                            // Update NavController variable - currentListName
+                            context.read<NavController>().setListName(newName);
+            
+                            // Update the db with the new list name.
+                            await db.updateList(
+                              navIndex,
+                              name: Value(newName),
+                            );
+            
+                          },
+                        )
+                        :Text(
+                          navListName,
+                          style: TextStyle(
+                            fontSize: 26,
+                            color: Colors.white,
+                            overflow: TextOverflow.ellipsis
+                          ),
+                        ),
+                      ),
+                      
+            
+                      Icon(Icons.swap_vert),
+                      Icon(Icons.lightbulb),
+                      //TODO: Very slow, how can I fix it? I guess make my own no need to make it complicated, just a window and a list of items.
+                      //try overriding the animation for this widget, is that even possible?
+                      DropdownButton2(
+                        customButton: const Icon(
+                          Icons.more_vert
+                        ),
+                        onChanged: (value) {
+                          
+                        },
+                        items: [
+                          DropdownMenuItem(
+                            onTap: () {
+                              setState(() {
+                                //TODO: find current todoList id
+                                //TODO: DELETE list from database + update ui
+                                // widget.database.delete();
+                              });
+                            },
+                            child: Text("Delete List"),
+                          )
+                        ],
+                        //TODO: Finish the styling
+                        dropdownStyleData: DropdownStyleData(
+                          width: 160,
+                        ),
+                      )
+                    ],
+                  ),
+                  if (navIndex == 1) Text("Current Date"), //TODO: Change to actual current Date and change when it's an new day
+                ],
+              ),
+              bottomBar: AddTask(
+                onSubmitted: (title) async {
+            
+                  await db.transaction(() async {
+            
+                    final row = await db.getMaxPositionAndCountTaskOrList(getTaskMaxPos: true);
+            
+                    final newPosition = row.maxPos + 1000;
+                    // final size = row.count - 3;
+                
+                    await db.insertTask(
+                      title: title,
+                      listID: navIndex < SpecialLists.tasks ? SpecialLists.tasks : navIndex,
+                      addedToMyDay: navIndex == SpecialLists.myDay ? true : false,
+                      isStarred: navIndex == SpecialLists.important ? true : false,
+                      position: newPosition,
+                    );
+            
+                  });
+            
+              
+                },
+              ),
+              //MARK: Task items
+              child: Material(
+                type: MaterialType.transparency,
+                child: StreamBuilder(
+                  stream: getTaskStream(navIndex, db),
+                  builder: (context, snapshot) {
+            
+                    if (snapshot.hasError) {
+                      return Center(
+                        child: Text(
+                          "Error: ${snapshot.error}",
+                          style: TextStyle(
+                            color: Colors.white,
+                          ),
+                        ),
+                      );
+                    }
+            
+                    final Map<String, List<Task>> data = snapshot.data ?? {};
+            
+                    if (data.isEmpty) {
+                      return Center(
+                        child: Text(
+                          "No tasks found. Add tasks to the list!",
+                          style: TextStyle(
+                            color: Colors.white,
+                          ),
+                          ),
+                      );
+                    }
+            
+                    final List<Task> tasks = data["tasks"] ?? [];
+                    final List<Task> completedTasks = data["completedTasks"] ?? [];
+            
+                    return ReorderableTaskList(
+                      listID: navIndex,
+                      tasks: tasks,
+                      completedTasks: completedTasks,
+                    );
+            
+                  }
+                ),
+              ),
+            ),
+          );
+        }
       ),
     );
   }
